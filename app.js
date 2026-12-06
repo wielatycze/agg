@@ -386,15 +386,10 @@ function createPersonTable(source, allRows, displayIndices, matchedSet, matchedR
       if (url) td.appendChild(makeLinkIcon(url));
     }
 
-    // Role badge
+    // Role
     if (showRole) {
       const td = tr.insertCell();
-      if (isMatched) {
-        td.appendChild(makeElement('span', {
-          className: 'role-badge',
-          textContent: matchedRoles.get(rowIdx) ?? '—',
-        }));
-      }
+      if (isMatched) td.textContent = matchedRoles.get(rowIdx) ?? '—';
     }
 
     // Data cells
@@ -461,7 +456,7 @@ function renderSection(section, results, config, currentSearchId) {
   div.id = `section-${section.id}`;
 
   const header = makeElement('div', { className: 'section-header' });
-  header.appendChild(makeElement('span', { className: 'section-title', textContent: `${section.icon}  ${section.label}` }));
+  header.appendChild(makeElement('span', { className: 'section-title', textContent: section.label }));
   const n = results.filter(r => r !== null).length;
   header.appendChild(makeElement('span', {
     className: 'section-count',
@@ -604,7 +599,7 @@ async function runSearch(personId) {
 
   hideLoading();
 
-  // Render summary pills and section cards
+  // Render section navigation and results
   const summaryEl  = document.getElementById('results-summary');
   const resultsBody = document.getElementById('results-body');
   summaryEl.innerHTML = '';
@@ -619,7 +614,7 @@ async function runSearch(personId) {
 
     summaryEl.appendChild(makeElement('a', {
       className: 'summary-pill' + (hasData ? ' has-data' : ''),
-      textContent: `${section.icon} ${section.label}`,
+      textContent: section.label,
       href: `#section-${section.id}`,
     }));
     resultsBody.appendChild(renderSection(section, sectionResults, config, personId));
