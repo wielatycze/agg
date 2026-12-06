@@ -98,7 +98,11 @@ function resolveDisplayColumns(source, config) {
   }
 
   if (colMap && Array.isArray(cols)) {
-    cols = cols.map(col => (typeof col === 'string' && colMap[col]) ? colMap[col] : col);
+    cols = cols.map(col => {
+      if (typeof col === 'string') return colMap[col] ?? col;
+      if (col?.col && colMap[col.col]) return { ...col, col: colMap[col.col] };
+      return col;
+    });
   }
 
   return cols || [];
@@ -315,6 +319,7 @@ function createPersonTable(source, allRows, displayIndices, matchedSet, matchedR
 
   const table = document.createElement('table');
   table.className = 'record-table';
+  if (dataCols.some(col => col.nowrap)) table.classList.add('record-table-content-width');
 
   // ── Colgroup ──
   const colgroup = document.createElement('colgroup');
@@ -386,12 +391,12 @@ function createPersonTable(source, allRows, displayIndices, matchedSet, matchedR
       if (url) td.appendChild(makeLinkIcon(url));
     }
 
-    // Role badge
+    // Role label
     if (showRole) {
       const td = tr.insertCell();
       if (isMatched) {
         td.appendChild(makeElement('span', {
-          className: 'role-badge',
+          className: 'role-label',
           textContent: matchedRoles.get(rowIdx) ?? '—',
         }));
       }
@@ -400,6 +405,11 @@ function createPersonTable(source, allRows, displayIndices, matchedSet, matchedR
     // Data cells
     dataCols.forEach(col => {
       const td = tr.insertCell();
+      if (col.nowrap) {
+        td.classList.add('cell-nowrap');
+      }
+      const minWidth = col.minWidth || (col.nowrap && colWidth(col));
+      if (minWidth) td.style.minWidth = minWidth;
       const val = formatDisplayValue(row, col);
       const linkedId = links?.[colKey(col)] ? normaliseId(row[links[colKey(col)]]) : null;
       renderCellValue(td, val, (linkedId && isValidId(linkedId)) ? linkedId : null, currentSearchId);
@@ -429,6 +439,8 @@ function renderTable(source, allRows, displayIndices, matchedSet, matchedRoles, 
 
   const { gid } = resolveSourceMeta(source, config);
 
+  // One table per source lets every household share content-sized columns.
+  let householdTable = null;
   for (const [, rowIndices] of householdGroups) {
     const householdCols = source.household_columns ?? [];
     let householdInfoText = null;
@@ -446,7 +458,13 @@ function renderTable(source, allRows, displayIndices, matchedSet, matchedRoles, 
     const table = createPersonTable(source, allRows, rowIndices, matchedSet, matchedRoles, config, {
       highlightMatched, currentSearchId, householdInfoText, householdLinkUrl,
     });
-    wrap.appendChild(table);
+    if (!householdTable) {
+      householdTable = table;
+      wrap.appendChild(table);
+    } else {
+      const body = householdTable.createTBody();
+      body.append(...Array.from(table.tHead.rows), ...Array.from(table.tBodies[0].rows));
+    }
   }
 
   return wrap;
@@ -461,7 +479,7 @@ function renderSection(section, results, config, currentSearchId) {
   div.id = `section-${section.id}`;
 
   const header = makeElement('div', { className: 'section-header' });
-  header.appendChild(makeElement('span', { className: 'section-title', textContent: `${section.icon}  ${section.label}` }));
+  header.appendChild(makeElement('h3', { className: 'section-title', textContent: section.label }));
   const n = results.filter(r => r !== null).length;
   header.appendChild(makeElement('span', {
     className: 'section-count',
@@ -604,7 +622,7 @@ async function runSearch(personId) {
 
   hideLoading();
 
-  // Render summary pills and section cards
+  // Render section navigation and results
   const summaryEl  = document.getElementById('results-summary');
   const resultsBody = document.getElementById('results-body');
   summaryEl.innerHTML = '';
@@ -614,12 +632,12 @@ async function runSearch(personId) {
     const hasData = sectionResults.some(r => r !== null);
     if (hasData) totalFound++;
 
-    // hide_if_empty: true — skip pill and card entirely when no records found
+    // hide_if_empty: true — skip navigation link and section when no records found
     if (!hasData && section.hide_if_empty) continue;
 
     summaryEl.appendChild(makeElement('a', {
-      className: 'summary-pill' + (hasData ? ' has-data' : ''),
-      textContent: `${section.icon} ${section.label}`,
+      className: 'summary-link' + (hasData ? ' has-data' : ''),
+      textContent: section.label,
       href: `#section-${section.id}`,
     }));
     resultsBody.appendChild(renderSection(section, sectionResults, config, personId));

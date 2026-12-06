@@ -28,10 +28,10 @@ const GENEALOGY_CONFIG = {
   columns: {
     revisions: {
       columns: [
-        { col: "родство", width: "130px" },
-        "имя",
-        "отчество",
-        "фамилия",
+        { col: "родство", width: "90px", minWidth: "90px" },
+        { col: "имя",      width: "120px", nowrap: true },
+        { col: "отчество", width: "140px", nowrap: true },
+        { col: "фамилия",  width: "160px", nowrap: true },
         { col: "пометка",            width: "60px",  abbr: "Пом."   },
         { col: "возраст на прошлую", width: "45px",  abbr: "Узр.↑"  },
         { col: "изменения",          width: "120px", abbr: "Змены"  },
@@ -45,10 +45,10 @@ const GENEALOGY_CONFIG = {
     revisions1811: {
       // Same as revisions but without "листы"
       columns: [
-        "родство",
-        "имя",
-        "отчество",
-        "фамилия",
+        { col: "родство", width: "90px", minWidth: "90px" },
+        { col: "имя",      width: "120px", nowrap: true },
+        { col: "отчество", width: "140px", nowrap: true },
+        { col: "фамилия",  width: "160px", nowrap: true },
         { col: "пометка",            width: "60px",  abbr: "Пом."   },
         { col: "возраст на прошлую", width: "45px",  abbr: "Узр.↑"  },
         { col: "изменения",          width: "120px", abbr: "Змены"  },
@@ -138,13 +138,12 @@ const GENEALOGY_CONFIG = {
   sections: [
   // Section flags:
   //   highlight_matched: true  — highlight the matched person's rows in the table
-  //   hide_if_empty: true      — hide section + pill entirely when no records found
+  //   hide_if_empty: true      — hide section + navigation link when no records found
   //                              (default: false — section always shown with empty state)
   //                              Use for optional parishes you plan to add in the future.
     {
       id:    "revisions",
       label: "Рэвізскіі сказкі",
-      icon:  "📜",
       highlight_matched: true,
       sources: [
 
@@ -211,7 +210,6 @@ const GENEALOGY_CONFIG = {
       id:    "births",
       highlight_matched: false,
       label: "Метрычныя кнігі — нараджэнне",
-      icon:  "🕯",
       sources: [
 
         {
@@ -242,7 +240,6 @@ const GENEALOGY_CONFIG = {
       id:    "marriages",
       highlight_matched: false,
       label: "Метрычныя кнігі — шлюбы",
-      icon:  "💍",
       sources: [
 
         {
@@ -275,7 +272,6 @@ const GENEALOGY_CONFIG = {
       id:    "children_births",
       highlight_matched: false,
       label: "Дзеці — метрычныя кнігі нараджэння",
-      icon:  "👶",
       sources: [
 
         {
@@ -308,7 +304,6 @@ const GENEALOGY_CONFIG = {
       id:    "deaths",
       highlight_matched: false,
       label: "Метрычныя кнігі — смерць",
-      icon:  "✝",
       sources: [
         {
           tab:              "deathUn",
@@ -336,7 +331,6 @@ const GENEALOGY_CONFIG = {
       id:    "witness_birth",
       highlight_matched: false,
       label: "Сведкі — нараджэнне",
-      icon:  "👁",
       sources: [
 
         {
@@ -368,7 +362,6 @@ const GENEALOGY_CONFIG = {
       id:    "witness_marriage",
       highlight_matched: false,
       label: "Сведкі — шлюбы",
-      icon:  "👁",
       sources: [
         {
           tab:              "marriageUn",
